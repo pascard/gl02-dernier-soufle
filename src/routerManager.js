@@ -2,6 +2,7 @@ const cli = require('@caporal/core').default;
 
 // Numéro de semaine tapé en ligne de commande. Hors de 1 à 53, Caporal affiche ce message
 // comme une erreur d'usage et la commande n'est pas lancée.
+// L'année n'est pas vérifiée ici : la semaine 53 n'existe pas toutes les années, l'endpoint s'en charge.
 const week = { validator: value => {
 	if (!/^\d+$/.test(value) || value < 1 || value > 53) {
 		throw new Error(`semaine « ${value} » invalide : un numéro de 1 à 53 est attendu`);
@@ -50,7 +51,7 @@ cli
 
 	.command('import', 'Convertit un fichier iCalendar en planning .pla d\'intervenant (SPEC_7)')
 	.argument('<ics>', 'Fichier .ics')
-	.argument('<year>', 'Année')
+	.argument('<year>', 'Année, sur quatre chiffres')
 	.argument('<week>', 'Numéro de semaine, de 1 à 53', week)
 	.argument('<name>', 'Nom de l\'intervenant')
 	.argument('<job>', 'Fonction de l\'intervenant')

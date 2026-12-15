@@ -2,8 +2,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const FileName = require('../Core/FileFormat/FileName');
-const FileContent = require('../Core/FileFormat/FileContent');
+const PlaFileName = require('../Core/PlaFormat/PlaFileName');
+const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
 const Planning = require('../Core/Planning/Planning');
 
 const DAYS_LINE = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
@@ -26,8 +26,8 @@ function row(cells) {
 // Planning construit en mémoire, sans fichier sur le disque. Le type vient du nom du fichier.
 //   memoryPlanning('S20_Dom_Alberti.pla', '### M. Alberti -- 55 bis, rue Pinel', { 13: row({ 0: 'Infirmière (C. Gross)' }) })
 function memoryPlanning(fileName, title, rows) {
-	const name = FileName.parse(fileName);
-	return new Planning(fileName, name, FileContent.parse(plaText(title, rows), name.type, fileName));
+	const name = PlaFileName.parse(fileName);
+	return new Planning(fileName, name, PlaFileContent.parse(plaText(title, rows), name.type, fileName));
 }
 
 // Écrit les fichiers dans un dossier temporaire, lance le test, puis supprime le dossier.

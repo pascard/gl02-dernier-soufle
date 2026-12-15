@@ -1,10 +1,10 @@
 const assert = require('node:assert');
-const FileName = require('../Core/FileFormat/FileName');
+const PlaFileName = require('../Core/PlaFormat/PlaFileName');
 const PlanningError = require('../Core/Planning/PlanningError');
 
 module.exports = {
 	'lit un planning de domicile sur une semaine': () => {
-		const file = FileName.parse('S20_Dom_Alberti.pla');
+		const file = PlaFileName.parse('S20_Dom_Alberti.pla');
 		assert.strictEqual(file.type, 'Dom');
 		assert.strictEqual(file.firstWeek, 20);
 		assert.strictEqual(file.lastWeek, 20);
@@ -13,7 +13,7 @@ module.exports = {
 	},
 
 	'lit un planning d\'intervenant sur plusieurs semaines': () => {
-		const file = FileName.parse('S1_19_Int_Gross.pla');
+		const file = PlaFileName.parse('S1_19_Int_Gross.pla');
 		assert.strictEqual(file.type, 'Int');
 		assert.strictEqual(file.firstWeek, 1);
 		assert.strictEqual(file.lastWeek, 19);
@@ -22,16 +22,16 @@ module.exports = {
 	},
 
 	'ignore le dossier du fichier': () => {
-		const file = FileName.parse('plannings/planningDom/S20_Dom_Alberti.pla');
+		const file = PlaFileName.parse('plannings/planningDom/S20_Dom_Alberti.pla');
 		assert.strictEqual(file.name, 'Alberti');
 	},
 
 	'accepte les chiffres et les tirets dans le nom': () => {
-		assert.strictEqual(FileName.parse('S20_Dom_Le-Gall2.pla').name, 'Le-Gall2');
+		assert.strictEqual(PlaFileName.parse('S20_Dom_Le-Gall2.pla').name, 'Le-Gall2');
 	},
 
 	'ne tient pas compte de la casse de S, Dom, Int et .pla': () => {
-		const file = FileName.parse('s20_dom_Alberti.PLA');
+		const file = PlaFileName.parse('s20_dom_Alberti.PLA');
 		assert.strictEqual(file.type, 'Dom');
 		assert.strictEqual(file.toString(), 'S20_Dom_Alberti.pla');
 	},
@@ -48,22 +48,22 @@ module.exports = {
 			'S20_Dom_Le Gall.pla',    // espace interdit dans le nom
 		];
 		for (const name of invalidNames) {
-			assert.throws(() => FileName.parse(name), /Attendu : S<semaine>\[_<semaine>\]_<Dom\|Int>_<nom>\.pla/, `${name} aurait dû être refusé`);
+			assert.throws(() => PlaFileName.parse(name), /Attendu : S<semaine>\[_<semaine>\]_<Dom\|Int>_<nom>\.pla/, `${name} aurait dû être refusé`);
 		}
 	},
 
 	'refuse une semaine hors de 1 à 53': () => {
-		assert.throws(() => FileName.parse('S0_Dom_Alberti.pla'), /semaine 0 n'existe pas/);
-		assert.throws(() => FileName.parse('S54_Dom_Alberti.pla'), /semaine 54 n'existe pas/);
-		assert.throws(() => FileName.parse('S1_54_Int_Gross.pla'), /semaine 54 n'existe pas/);
+		assert.throws(() => PlaFileName.parse('S0_Dom_Alberti.pla'), /semaine 0 n'existe pas/);
+		assert.throws(() => PlaFileName.parse('S54_Dom_Alberti.pla'), /semaine 54 n'existe pas/);
+		assert.throws(() => PlaFileName.parse('S1_54_Int_Gross.pla'), /semaine 54 n'existe pas/);
 	},
 
 	'refuse une semaine de début après la semaine de fin': () => {
-		assert.throws(() => FileName.parse('S30_20_Int_Gross.pla'), /début \(30\) est après la semaine de fin \(20\)/);
+		assert.throws(() => PlaFileName.parse('S30_20_Int_Gross.pla'), /début \(30\) est après la semaine de fin \(20\)/);
 	},
 
 	'lève une PlanningError qui cite le fichier': () => {
-		assert.throws(() => FileName.parse('plannings/mauvais.pla'), error => {
+		assert.throws(() => PlaFileName.parse('plannings/mauvais.pla'), error => {
 			assert.ok(error instanceof PlanningError);
 			assert.strictEqual(error.file, 'plannings/mauvais.pla');
 			assert.match(error.message, /^plannings\/mauvais\.pla : nom de fichier invalide\.\n {2}le nom ne respecte pas le modèle\. Attendu : /);
@@ -72,7 +72,7 @@ module.exports = {
 	},
 
 	'sait si une semaine est couverte': () => {
-		const file = FileName.parse('S21_52_Int_Gross.pla');
+		const file = PlaFileName.parse('S21_52_Int_Gross.pla');
 		assert.ok(file.covers(21));
 		assert.ok(file.covers(30));
 		assert.ok(file.covers(52));
@@ -81,23 +81,23 @@ module.exports = {
 	},
 
 	'décrit ses semaines pour les messages': () => {
-		assert.strictEqual(FileName.parse('S20_Dom_Alberti.pla').describeWeeks(), 'semaine 20');
-		assert.strictEqual(FileName.parse('S21_52_Int_Gross.pla').describeWeeks(), 'semaines 21 à 52');
+		assert.strictEqual(PlaFileName.parse('S20_Dom_Alberti.pla').describeWeeks(), 'semaine 20');
+		assert.strictEqual(PlaFileName.parse('S21_52_Int_Gross.pla').describeWeeks(), 'semaines 21 à 52');
 	},
 
 	'redonne le nom du fichier': () => {
-		assert.strictEqual(FileName.parse('S20_Dom_Alberti.pla').toString(), 'S20_Dom_Alberti.pla');
-		assert.strictEqual(FileName.parse('S1_19_Int_Gross.pla').toString(), 'S1_19_Int_Gross.pla');
+		assert.strictEqual(PlaFileName.parse('S20_Dom_Alberti.pla').toString(), 'S20_Dom_Alberti.pla');
+		assert.strictEqual(PlaFileName.parse('S1_19_Int_Gross.pla').toString(), 'S1_19_Int_Gross.pla');
 	},
 
 	'nomme le planning créé à l\'import (SPEC_7)': () => {
-		assert.strictEqual(FileName.forIntervenant(45, 'C. Gross').toString(), 'S45_Int_Gross.pla');
-		assert.strictEqual(FileName.forIntervenant(45, 'Gross').toString(), 'S45_Int_Gross.pla');
-		assert.strictEqual(FileName.forIntervenant(3, '  Jean   Lefèvre ').toString(), 'S3_Int_Lefevre.pla');
+		assert.strictEqual(PlaFileName.forIntervenant(45, 'C. Gross').toString(), 'S45_Int_Gross.pla');
+		assert.strictEqual(PlaFileName.forIntervenant(45, 'Gross').toString(), 'S45_Int_Gross.pla');
+		assert.strictEqual(PlaFileName.forIntervenant(3, '  Jean   Lefèvre ').toString(), 'S3_Int_Lefevre.pla');
 	},
 
 	'refuse de nommer un planning sans nom ou avec une semaine invalide': () => {
-		assert.throws(() => FileName.forIntervenant(45, '   '), /aucune lettre utilisable/);
-		assert.throws(() => FileName.forIntervenant(54, 'Gross'), /semaine 54 n'existe pas/);
+		assert.throws(() => PlaFileName.forIntervenant(45, '   '), /aucune lettre utilisable/);
+		assert.throws(() => PlaFileName.forIntervenant(54, 'Gross'), /semaine 54 n'existe pas/);
 	},
 };

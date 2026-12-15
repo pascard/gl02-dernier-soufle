@@ -46,7 +46,7 @@ const FORMATS = {
 	},
 };
 
-class FileContent {
+class PlaFileContent {
 	static DAYS = DAYS;   // 'lundi' à 'dimanche'
 	static SLOTS = SLOTS; // 48 créneaux d'une demi-heure par jour
 
@@ -60,7 +60,7 @@ class FileContent {
 	// Planning où toutes les cases sont "vide", rempli ensuite par l'import iCalendar (SPEC_7).
 	static empty(type, name, detail) {
 		const cells = Array.from({ length: SLOTS }, () => DAYS.map(() => 'vide'));
-		return new FileContent(type, name, detail, cells);
+		return new PlaFileContent(type, name, detail, cells);
 	}
 
 	// Vérifie tout le fichier avant de refuser, pour donner tous les problèmes d'un coup
@@ -99,7 +99,7 @@ class FileContent {
 		const cells = [];
 		for (let slot = 0; slot < SLOTS && slot + 2 < lines.length; slot++) {
 			const line = slot + 3;
-			const where = `créneau ${FileContent.slotTime(slot)}`;
+			const where = `créneau ${PlaFileContent.slotTime(slot)}`;
 			const row = lines[slot + 2].split(';');
 			const afterLastCell = row.pop();
 
@@ -122,7 +122,7 @@ class FileContent {
 		if (problems.length > 0) {
 			throw new PlanningError(file, 'contenu invalide, fichier refusé', problems);
 		}
-		return new FileContent(type, name, detail, cells);
+		return new PlaFileContent(type, name, detail, cells);
 	}
 
 	// Heure de début d'un créneau : 0 donne "00h00", 15 donne "07h30", 48 donne "24h00".
@@ -137,4 +137,4 @@ class FileContent {
 	}
 }
 
-module.exports = FileContent;
+module.exports = PlaFileContent;

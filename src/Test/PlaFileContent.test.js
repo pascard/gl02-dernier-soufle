@@ -1,5 +1,5 @@
 const assert = require('node:assert');
-const FileContent = require('../Core/FileFormat/FileContent');
+const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
 const PlanningError = require('../Core/Planning/PlanningError');
 
 const DOM_TITLE = '### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint';
@@ -19,7 +19,7 @@ function crlf(lines) {
 // Les problèmes trouvés, écrits comme dans le message d'erreur.
 function errorsOf(text, type) {
 	try {
-		FileContent.parse(text, type);
+		PlaFileContent.parse(text, type);
 	} catch (error) {
 		assert.ok(error instanceof PlanningError);
 		return error.problems.map(PlanningError.describe);
@@ -32,7 +32,7 @@ module.exports = {
 		const lines = planningLines(DOM_TITLE);
 		lines[15] = 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;'; // créneau 06h30
 
-		const content = FileContent.parse(crlf(lines), 'Dom');
+		const content = PlaFileContent.parse(crlf(lines), 'Dom');
 		assert.strictEqual(content.type, 'Dom');
 		assert.strictEqual(content.name, 'M. Alberti');
 		assert.strictEqual(content.detail, '55 bis, rue Pinel, 99117 Tiloint');
@@ -47,24 +47,24 @@ module.exports = {
 		const lines = planningLines(INT_TITLE);
 		lines[20] = 'vide;M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;vide;';
 
-		const content = FileContent.parse(crlf(lines), 'Int');
+		const content = PlaFileContent.parse(crlf(lines), 'Int');
 		assert.strictEqual(content.name, 'C. Gross');
 		assert.strictEqual(content.detail, 'Infirmière');
 		assert.strictEqual(content.cells[18][1], 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint)');
 	},
 
 	'accepte un CRLF après la dernière ligne': () => {
-		assert.doesNotThrow(() => FileContent.parse(crlf(planningLines(DOM_TITLE)) + '\r\n', 'Dom'));
+		assert.doesNotThrow(() => PlaFileContent.parse(crlf(planningLines(DOM_TITLE)) + '\r\n', 'Dom'));
 	},
 
 	'accepte « vide » sans tenir compte de la casse': () => {
 		const lines = planningLines(DOM_TITLE);
 		lines[2] = 'Vide;VIDE;vide;vide;vide;vide;vide;';
-		assert.doesNotThrow(() => FileContent.parse(crlf(lines), 'Dom'));
+		assert.doesNotThrow(() => PlaFileContent.parse(crlf(lines), 'Dom'));
 	},
 
 	'coupe le titre au premier « -- »': () => {
-		const content = FileContent.parse(crlf(planningLines('### M. Alberti -- 3 rue -- bâtiment B')), 'Dom');
+		const content = PlaFileContent.parse(crlf(planningLines('### M. Alberti -- 3 rue -- bâtiment B')), 'Dom');
 		assert.strictEqual(content.name, 'M. Alberti');
 		assert.strictEqual(content.detail, '3 rue -- bâtiment B');
 	},
@@ -73,7 +73,7 @@ module.exports = {
 		const lines = planningLines(INT_TITLE);
 		lines[17] = EMPTY_ROW + '8h';
 		assert.throws(
-			() => FileContent.parse(crlf(lines), 'Int', 'S20_Int_Gross.pla'),
+			() => PlaFileContent.parse(crlf(lines), 'Int', 'S20_Int_Gross.pla'),
 			/S20_Int_Gross\.pla : contenu invalide, fichier refusé\.\n {2}ligne 18 \(créneau 07h30\) : texte « 8h » après la septième case/
 		);
 	},
@@ -104,7 +104,7 @@ module.exports = {
 
 	'n\'accepte deux espaces de suite que dans une adresse': () => {
 		const title = '### C. Gross -- Infirmière  diplômée';
-		assert.doesNotThrow(() => FileContent.parse(crlf(planningLines(title)), 'Dom'));
+		assert.doesNotThrow(() => PlaFileContent.parse(crlf(planningLines(title)), 'Dom'));
 		assert.match(errorsOf(crlf(planningLines(title)), 'Int')[0], /^ligne 1 : titre/);
 	},
 
@@ -154,12 +154,12 @@ module.exports = {
 		const lines = planningLines(DOM_TITLE);
 		lines[15] = 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;';
 		const text = crlf(lines);
-		assert.strictEqual(FileContent.parse(text, 'Dom').toString(), text);
+		assert.strictEqual(PlaFileContent.parse(text, 'Dom').toString(), text);
 	},
 
 	'crée un planning vide pour l\'import (SPEC_7)': () => {
-		const content = FileContent.empty('Int', 'C. Gross', 'Infirmière');
+		const content = PlaFileContent.empty('Int', 'C. Gross', 'Infirmière');
 		assert.strictEqual(content.toString(), crlf(planningLines(INT_TITLE)));
-		assert.doesNotThrow(() => FileContent.parse(content.toString(), 'Int'));
+		assert.doesNotThrow(() => PlaFileContent.parse(content.toString(), 'Int'));
 	},
 };

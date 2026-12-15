@@ -14,7 +14,7 @@ nom         = 1*( ALPHA / DIGIT / "-" )
 
 const MODEL = 'S<semaine>[_<semaine>]_<Dom|Int>_<nom>.pla, par exemple S20_Dom_Alberti.pla ou S1_19_Int_Gross.pla';
 
-class FileName {
+class PlaFileName {
 	constructor(type, firstWeek, lastWeek, name) {
 		this.type = type; // 'Dom' ou 'Int'
 		this.firstWeek = firstWeek;
@@ -41,7 +41,7 @@ class FileName {
 		if (problem) {
 			throw invalid(filePath, problem);
 		}
-		return new FileName(type, firstWeek, lastWeek, name);
+		return new PlaFileName(type, firstWeek, lastWeek, name);
 	}
 
 	// Nom du .pla créé par l'import iCalendar (SPEC_7) : "C. Gross" en semaine 45 donne S45_Int_Gross.pla.
@@ -55,7 +55,7 @@ class FileName {
 		if (problem) {
 			throw new Error(`Impossible de nommer le planning de l'intervenant : ${problem}.`);
 		}
-		return new FileName('Int', week, week, lastName);
+		return new PlaFileName('Int', week, week, lastName);
 	}
 
 	isDomicile() {
@@ -95,4 +95,4 @@ function invalid(filePath, reason) {
 	return new PlanningError(filePath, 'nom de fichier invalide', [{ reason, expected: MODEL }]);
 }
 
-module.exports = FileName;
+module.exports = PlaFileName;

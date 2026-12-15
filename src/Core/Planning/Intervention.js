@@ -1,4 +1,4 @@
-const FileContent = require('../FileFormat/FileContent');
+const PlaFileContent = require('../PlaFormat/PlaFileContent');
 
 // Une intervention : des créneaux qui se suivent le même jour avec le même contenu de case.
 //   planning de domicile     "Infirmière (C. Gross)"   fonction (intervenant)
@@ -17,17 +17,17 @@ class Intervention {
 	}
 
 	dayName() {
-		return FileContent.DAYS[this.day];
+		return PlaFileContent.DAYS[this.day];
 	}
 
 	// "06h30"
 	start() {
-		return FileContent.slotTime(this.firstSlot);
+		return PlaFileContent.slotTime(this.firstSlot);
 	}
 
 	// Fin du dernier créneau : "07h00" pour une intervention qui commence à 06h30.
 	end() {
-		return FileContent.slotTime(this.lastSlot + 1);
+		return PlaFileContent.slotTime(this.lastSlot + 1);
 	}
 
 	// Texte avant la parenthèse : la fonction (domicile) ou le bénéficiaire (intervenant).

@@ -2,15 +2,15 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const Planning = require('../Core/Planning/Planning');
-const FileName = require('../Core/FileFormat/FileName');
-const FileContent = require('../Core/FileFormat/FileContent');
+const PlaFileName = require('../Core/PlaFormat/PlaFileName');
+const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
 const PlanningError = require('../Core/Planning/PlanningError');
 const { EMPTY_ROW, plaText, row, withFiles } = require('./helpers');
 
 // Planning de domicile construit en mémoire, sans fichier sur le disque.
 function domicile(rows) {
 	const text = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', rows);
-	return new Planning('S20_Dom_Alberti.pla', FileName.parse('S20_Dom_Alberti.pla'), FileContent.parse(text, 'Dom'));
+	return new Planning('S20_Dom_Alberti.pla', PlaFileName.parse('S20_Dom_Alberti.pla'), PlaFileContent.parse(text, 'Dom'));
 }
 
 // Écrit un seul fichier dans un dossier temporaire et donne son chemin au test.

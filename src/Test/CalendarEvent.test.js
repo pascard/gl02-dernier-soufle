@@ -1,6 +1,6 @@
 const assert = require('node:assert');
 const CalendarEvent = require('../Core/ICalendar/CalendarEvent');
-const FileContent = require('../Core/FileFormat/FileContent');
+const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
 const { plaText, row, memoryPlanning } = require('./helpers');
 
 const ALBERTI_ADDRESS = '55 bis, rue Pinel, 99117 Tiloint';
@@ -99,6 +99,6 @@ module.exports = {
 			event('2026-05-13 10:00', '2026-05-13 11:00', { summary: '' }).toCellText(),
 		];
 		const text = plaText('### C. Gross -- Infirmière', { 20: row({ 0: texts[0], 1: texts[1] }) });
-		assert.doesNotThrow(() => FileContent.parse(text, 'Int'));
+		assert.doesNotThrow(() => PlaFileContent.parse(text, 'Int'));
 	},
 };

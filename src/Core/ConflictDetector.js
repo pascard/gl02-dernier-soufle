@@ -1,5 +1,5 @@
 const path = require('path');
-const FileContent = require('./FileFormat/FileContent');
+const PlaFileContent = require('./PlaFormat/PlaFileContent');
 const Intervention = require('./Planning/Intervention');
 
 const SIMULTANEOUS = 'affectation simultanée'; // même intervenant dans deux domiciles en même temps
@@ -25,8 +25,8 @@ class ConflictDetector {
 		const found = [];
 		const missing = new Map(); // planning absent -> { subject, citedBy }
 
-		for (let day = 0; day < FileContent.DAYS.length; day++) {
-			for (let slot = 0; slot < FileContent.SLOTS; slot++) {
+		for (let day = 0; day < PlaFileContent.DAYS.length; day++) {
+			for (let slot = 0; slot < PlaFileContent.SLOTS; slot++) {
 				const add = (type, plannings, cells) => found.push({ type, day, slot, plannings, cells });
 
 				// Chaque domicile cite un intervenant : il doit aussi être prévu chez lui, et nulle part ailleurs.
@@ -76,9 +76,9 @@ class ConflictDetector {
 
 	// "lundi 06h30-07h00, sans correspondance : S20_Dom_Alberti.pla « Infirmière (C. Gross) », S20_Int_Gross.pla « vide »"
 	static describe(conflict) {
-		const time = `${FileContent.slotTime(conflict.firstSlot)}-${FileContent.slotTime(conflict.lastSlot + 1)}`;
+		const time = `${PlaFileContent.slotTime(conflict.firstSlot)}-${PlaFileContent.slotTime(conflict.lastSlot + 1)}`;
 		const where = conflict.plannings.map((planning, i) => `${path.basename(planning.path)} « ${conflict.cells[i]} »`);
-		return `${FileContent.DAYS[conflict.day]} ${time}, ${conflict.type} : ${where.join(', ')}`;
+		return `${PlaFileContent.DAYS[conflict.day]} ${time}, ${conflict.type} : ${where.join(', ')}`;
 	}
 }
 

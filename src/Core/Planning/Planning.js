@@ -1,6 +1,6 @@
 const fs = require('fs');
-const FileName = require('../FileFormat/FileName');
-const FileContent = require('../FileFormat/FileContent');
+const PlaFileName = require('../PlaFormat/PlaFileName');
+const PlaFileContent = require('../PlaFormat/PlaFileContent');
 const PlanningError = require('./PlanningError');
 const Intervention = require('./Intervention');
 
@@ -10,8 +10,8 @@ const Intervention = require('./Intervention');
 class Planning {
 	constructor(path, fileName, content) {
 		this.path = path;
-		this.fileName = fileName; // FileName
-		this.content = content;   // FileContent
+		this.fileName = fileName; // PlaFileName
+		this.content = content;   // PlaFileContent
 	}
 
 	// SPEC_1 : lit un fichier .pla (UTF-8), puis vérifie son nom et son contenu.
@@ -27,8 +27,8 @@ class Planning {
 			]);
 		}
 
-		const fileName = FileName.parse(path);
-		return new Planning(path, fileName, FileContent.parse(text, fileName.type, path));
+		const fileName = PlaFileName.parse(path);
+		return new Planning(path, fileName, PlaFileContent.parse(text, fileName.type, path));
 	}
 
 	// 'Dom' ou 'Int'
@@ -64,9 +64,9 @@ class Planning {
 	// Le résultat est trié par jour, de lundi à dimanche, puis par heure.
 	interventions() {
 		const interventions = [];
-		for (let day = 0; day < FileContent.DAYS.length; day++) {
+		for (let day = 0; day < PlaFileContent.DAYS.length; day++) {
 			let current = null;
-			for (let slot = 0; slot < FileContent.SLOTS; slot++) {
+			for (let slot = 0; slot < PlaFileContent.SLOTS; slot++) {
 				const text = this.cell(day, slot);
 				if (current && text === current.text) {
 					current.lastSlot = slot;

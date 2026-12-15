@@ -2,12 +2,13 @@
   "name": "gl02-dernier-soufle",
   "version": "0.1.0",
   "description": "GL02 project: Dernier Souffle command-line tool",
-  "main": "cli.js",
+  "main": "main.js",
   "bin": {
-    "dernier-soufle": "./cli.js"
+    "dernier-soufle": "./main.js"
   },
   "scripts": {
-    "start": "node cli.js"
+    "start": "node main.js",
+    "test": "node src/testManager.js"
   },
   "keywords": [],
   "author": "Tom PASCARD",

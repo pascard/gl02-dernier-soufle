@@ -1,6 +1,6 @@
 const assert = require('node:assert');
-const ConflictDetector = require('../Core/ConflictDetector');
-const { row, memoryPlanning } = require('./helpers');
+const ConflictDetector = require('../../Core/ConflictDetector');
+const { row, memoryPlanning } = require('../helpers');
 
 const NURSE = 'Infirmière (C. Gross)';
 const AT_ALBERTI = 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint)';

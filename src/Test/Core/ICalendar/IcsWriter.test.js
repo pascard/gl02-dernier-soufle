@@ -1,10 +1,10 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const IcsWriter = require('../Core/ICalendar/IcsWriter');
-const CalendarEvent = require('../Core/ICalendar/CalendarEvent');
-const PlanningError = require('../Core/Planning/PlanningError');
-const { row, memoryPlanning, withFiles } = require('./helpers');
+const IcsWriter = require('../../../Core/ICalendar/IcsWriter');
+const CalendarEvent = require('../../../Core/ICalendar/CalendarEvent');
+const PlanningError = require('../../../Core/Planning/PlanningError');
+const { row, memoryPlanning, withFiles } = require('../../helpers');
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 

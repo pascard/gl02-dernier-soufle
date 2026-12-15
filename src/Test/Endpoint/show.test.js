@@ -1,8 +1,8 @@
 const assert = require('node:assert');
 const path = require('path');
-const show = require('../Endpoint/show');
-const Planning = require('../Core/Planning/Planning');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const show = require('../../Endpoint/show');
+const Planning = require('../../Core/Planning/Planning');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', {
 	13: row({ 0: 'Infirmière (C. Gross)', 2: 'Infirmière (C. Gross)' }),

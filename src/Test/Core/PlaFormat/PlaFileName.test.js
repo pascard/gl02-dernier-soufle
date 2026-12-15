@@ -1,6 +1,6 @@
 const assert = require('node:assert');
-const PlaFileName = require('../Core/PlaFormat/PlaFileName');
-const PlanningError = require('../Core/Planning/PlanningError');
+const PlaFileName = require('../../../Core/PlaFormat/PlaFileName');
+const PlanningError = require('../../../Core/Planning/PlanningError');
 
 module.exports = {
 	'lit un planning de domicile sur une semaine': () => {

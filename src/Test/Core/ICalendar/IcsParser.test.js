@@ -1,10 +1,10 @@
 const assert = require('node:assert');
 const path = require('path');
-const IcsParser = require('../Core/ICalendar/IcsParser');
-const IcsWriter = require('../Core/ICalendar/IcsWriter');
-const CalendarEvent = require('../Core/ICalendar/CalendarEvent');
-const PlanningError = require('../Core/Planning/PlanningError');
-const { withFiles } = require('./helpers');
+const IcsParser = require('../../../Core/ICalendar/IcsParser');
+const IcsWriter = require('../../../Core/ICalendar/IcsWriter');
+const CalendarEvent = require('../../../Core/ICalendar/CalendarEvent');
+const PlanningError = require('../../../Core/Planning/PlanningError');
+const { withFiles } = require('../../helpers');
 
 // Un calendrier qui contient les lignes données, avec des CRLF.
 function calendar(...lines) {

@@ -1,7 +1,7 @@
 const assert = require('node:assert');
 const path = require('path');
-const conflicts = require('../Endpoint/conflicts');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const conflicts = require('../../Endpoint/conflicts');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 const GROSS_AT_ALBERTI = row({ 0: 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint)' });
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: row({ 0: 'Infirmière (C. Gross)' }), 14: row({ 0: 'Infirmière (C. Gross)' }) });

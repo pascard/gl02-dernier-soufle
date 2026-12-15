@@ -1,8 +1,8 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const chartInterventions = require('../Endpoint/chart-interventions');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const chartInterventions = require('../../Endpoint/chart-interventions');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 // 2 interventions par semaine chez Alberti, 1 chez Carpentier.
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: row({ 0: 'Infirmière (C. Gross)' }), 24: row({ 2: 'Repas(Sodoxa)' }) });

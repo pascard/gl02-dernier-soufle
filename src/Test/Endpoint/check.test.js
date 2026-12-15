@@ -1,8 +1,8 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const check = require('../Endpoint/check');
-const { plaText, withFiles, runEndpoint } = require('./helpers');
+const check = require('../../Endpoint/check');
+const { plaText, withFiles, runEndpoint } = require('../helpers');
 
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;' });
 const GROSS = plaText('### C. Gross -- Infirmière', { 13: 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;vide;vide;' });

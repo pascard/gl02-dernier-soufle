@@ -1,5 +1,5 @@
 const assert = require('node:assert');
-const IsoWeek = require('../Core/ICalendar/IsoWeek');
+const IsoWeek = require('../../../Core/ICalendar/IsoWeek');
 
 // "2026-05-11" pour une Date à minuit UTC.
 function day(date) {

@@ -1,9 +1,9 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const importIcs = require('../Endpoint/import');
-const Planning = require('../Core/Planning/Planning');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const importIcs = require('../../Endpoint/import');
+const Planning = require('../../Core/Planning/Planning');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 function calendar(...events) {
 	return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Test//FR', ...events.flat(), 'END:VCALENDAR', ''].join('\r\n');

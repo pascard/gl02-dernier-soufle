@@ -1,7 +1,7 @@
 const assert = require('node:assert');
-const CalendarEvent = require('../Core/ICalendar/CalendarEvent');
-const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
-const { plaText, row, memoryPlanning } = require('./helpers');
+const CalendarEvent = require('../../../Core/ICalendar/CalendarEvent');
+const PlaFileContent = require('../../../Core/PlaFormat/PlaFileContent');
+const { plaText, row, memoryPlanning } = require('../../helpers');
 
 const ALBERTI_ADDRESS = '55 bis, rue Pinel, 99117 Tiloint';
 

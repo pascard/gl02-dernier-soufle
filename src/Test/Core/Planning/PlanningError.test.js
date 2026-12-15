@@ -1,5 +1,5 @@
 const assert = require('node:assert');
-const PlanningError = require('../Core/Planning/PlanningError');
+const PlanningError = require('../../../Core/Planning/PlanningError');
 
 const gross = new PlanningError('S20_Int_Gross.pla', 'contenu invalide, fichier refusé', [
 	{ line: 18, where: 'créneau 07h30', reason: 'texte « 8h » après la septième case', expected: 'rien après le dernier « ; »' },

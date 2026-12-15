@@ -1,5 +1,5 @@
 const assert = require('node:assert');
-const Abnf = require('../Core/Abnf');
+const Abnf = require('../../Core/Abnf');
 
 function accepts(grammar, rule, values) {
 	for (const value of values) {

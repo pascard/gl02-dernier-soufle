@@ -1,8 +1,8 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const chartIntervenants = require('../Endpoint/chart-intervenants');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const chartIntervenants = require('../../Endpoint/chart-intervenants');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 const TITLE = '### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint';
 // Lundi : C. Gross deux fois (en majuscules la seconde) et Sodoxa, donc 2 intervenants. Mercredi : Sodoxa.

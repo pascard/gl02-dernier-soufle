@@ -2,8 +2,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const BarChart = require('../Core/BarChart');
-const PlanningError = require('../Core/Planning/PlanningError');
+const BarChart = require('../../Core/BarChart');
+const PlanningError = require('../../Core/Planning/PlanningError');
 
 const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const perDay = new BarChart('Intervenants par jour', 'jour', 'nombre d\'intervenants',

@@ -1,11 +1,11 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const Planning = require('../Core/Planning/Planning');
-const PlaFileName = require('../Core/PlaFormat/PlaFileName');
-const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
-const PlanningError = require('../Core/Planning/PlanningError');
-const { EMPTY_ROW, plaText, row, withFiles } = require('./helpers');
+const Planning = require('../../../Core/Planning/Planning');
+const PlaFileName = require('../../../Core/PlaFormat/PlaFileName');
+const PlaFileContent = require('../../../Core/PlaFormat/PlaFileContent');
+const PlanningError = require('../../../Core/Planning/PlanningError');
+const { EMPTY_ROW, plaText, row, withFiles } = require('../../helpers');
 
 // Planning de domicile construit en mémoire, sans fichier sur le disque.
 function domicile(rows) {

@@ -1,5 +1,5 @@
 const assert = require('node:assert');
-const Intervention = require('../Core/Planning/Intervention');
+const Intervention = require('../../../Core/Planning/Intervention');
 
 const nurse = new Intervention(0, 13, 13, 'Infirmière (C. Gross)');          // lundi 06h30-07h00
 const meal = new Intervention(2, 24, 26, 'Repas(Sodoxa)');                   // mercredi 12h00-13h30

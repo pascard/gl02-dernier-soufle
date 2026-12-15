@@ -1,9 +1,9 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const exportPlanning = require('../Endpoint/export');
-const IcsParser = require('../Core/ICalendar/IcsParser');
-const { plaText, row, withFiles, runEndpoint } = require('./helpers');
+const exportPlanning = require('../../Endpoint/export');
+const IcsParser = require('../../Core/ICalendar/IcsParser');
+const { plaText, row, withFiles, runEndpoint } = require('../helpers');
 
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', {
 	13: row({ 0: 'Infirmière (C. Gross)' }),

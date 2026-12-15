@@ -1,9 +1,9 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const PlanningFolder = require('../Core/Planning/PlanningFolder');
-const PlanningError = require('../Core/Planning/PlanningError');
-const { EMPTY_ROW, plaText, row, withFiles } = require('./helpers');
+const PlanningFolder = require('../../../Core/Planning/PlanningFolder');
+const PlanningError = require('../../../Core/Planning/PlanningError');
+const { EMPTY_ROW, plaText, row, withFiles } = require('../../helpers');
 
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: row({ 0: 'Infirmière (C. Gross)' }) });
 const DURAND = plaText('### B. Durand -- 3 rue Haute, 99117 Tiloint');

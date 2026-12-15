@@ -1,0 +1,62 @@
+const fs = require('fs');
+const FileName = require('./FileFormat/FileName');
+const FileContent = require('./FileFormat/FileContent');
+const PlanningError = require('./PlanningError');
+
+// Un planning PlanInfo chargé en mémoire : ce que dit le nom du fichier (type, semaines)
+// et ce que dit son contenu (titre, 48 créneaux × 7 jours).
+// Le fichier d'origine n'est jamais modifié (SPEC_NF_2).
+class Planning {
+	constructor(path, fileName, content) {
+		this.path = path;
+		this.fileName = fileName; // FileName
+		this.content = content;   // FileContent
+	}
+
+	// SPEC_1 : lit un fichier .pla (UTF-8), puis vérifie son nom et son contenu.
+	// Lève une PlanningError si le fichier est introuvable, illisible ou non conforme.
+	static load(path) {
+		let text;
+		try {
+			text = fs.readFileSync(path, 'utf8');
+		} catch (error) {
+			const reason = error.code === 'ENOENT' ? 'ce fichier n\'existe pas' : `lecture impossible (${error.code})`;
+			throw new PlanningError(path, 'fichier introuvable ou illisible', [
+				{ reason, expected: 'le chemin d\'un fichier .pla existant et lisible' },
+			]);
+		}
+
+		const fileName = FileName.parse(path);
+		return new Planning(path, fileName, FileContent.parse(text, fileName.type, path));
+	}
+
+	// 'Dom' ou 'Int'
+	get type() {
+		return this.fileName.type;
+	}
+
+	// Nom du titre : "M. Alberti", "C. Gross"
+	get name() {
+		return this.content.name;
+	}
+
+	// Adresse du domicile ou fonction de l'intervenant
+	get detail() {
+		return this.content.detail;
+	}
+
+	isDomicile() {
+		return this.fileName.isDomicile();
+	}
+
+	covers(week) {
+		return this.fileName.covers(week);
+	}
+
+	// day : 0 pour lundi à 6 pour dimanche. slot : 0 pour 00h00 à 47 pour 23h30.
+	cell(day, slot) {
+		return this.content.cells[slot][day];
+	}
+}
+
+module.exports = Planning;

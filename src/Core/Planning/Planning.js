@@ -54,6 +54,19 @@ class Planning {
 		return this.fileName.covers(week);
 	}
 
+	// SPEC_7 : écrit le planning dans un nouveau fichier .pla, au format PlanInfo.
+	// Un fichier qui existe déjà n'est jamais remplacé (SPEC_NF_2).
+	save() {
+		try {
+			fs.writeFileSync(this.path, this.content.toString(), { encoding: 'utf8', flag: 'wx' });
+		} catch (error) {
+			const reason = error.code === 'EEXIST' ? 'ce fichier existe déjà et n\'est pas remplacé' : `écriture refusée (${error.code})`;
+			throw new PlanningError(this.path, 'impossible d\'écrire le planning', [
+				{ reason, expected: 'un nouveau fichier, dans un dossier existant où l\'on a le droit d\'écrire' },
+			]);
+		}
+	}
+
 	// day : 0 pour lundi à 6 pour dimanche. slot : 0 pour 00h00 à 47 pour 23h30.
 	cell(day, slot) {
 		return this.content.cells[slot][day];

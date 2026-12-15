@@ -97,6 +97,11 @@ module.exports = {
 	},
 
 	'refuse de nommer un planning sans nom ou avec une semaine invalide': () => {
+		assert.throws(() => PlaFileName.forIntervenant(45, '***'), error => {
+			assert.ok(error instanceof PlanningError);
+			assert.match(error.message, /^S45_Int_<nom>\.pla : impossible de nommer le planning de l'intervenant\.\n {2}le nom « \*\*\* » ne contient aucune lettre utilisable\./);
+			return true;
+		});
 		assert.throws(() => PlaFileName.forIntervenant(45, '   '), /aucune lettre utilisable/);
 		assert.throws(() => PlaFileName.forIntervenant(54, 'Gross'), /semaine 54 n'existe pas/);
 	},

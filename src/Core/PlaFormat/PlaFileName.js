@@ -46,14 +46,17 @@ class PlaFileName {
 
 	// Nom du .pla créé par l'import iCalendar (SPEC_7) : "C. Gross" en semaine 45 donne S45_Int_Gross.pla.
 	// On garde le dernier mot du nom (le nom de famille), sans accent ni caractère interdit.
+	// Lève une PlanningError si la semaine n'existe pas ou si le nom ne donne aucun caractère utilisable.
 	static forIntervenant(week, fullName) {
 		const lastName = fullName.trim().split(/\s+/).pop()
 			.normalize('NFD').replace(/\p{M}/gu, '')
 			.replace(/[^A-Za-z0-9-]/g, '');
 
-		const problem = weekProblem(week, week) || (GRAMMAR.test('nom', lastName) ? null : `le nom "${fullName}" ne contient aucune lettre utilisable`);
+		const problem = weekProblem(week, week) || (GRAMMAR.test('nom', lastName) ? null : `le nom « ${fullName} » ne contient aucune lettre utilisable`);
 		if (problem) {
-			throw new Error(`Impossible de nommer le planning de l'intervenant : ${problem}.`);
+			throw new PlanningError(`S${week}_Int_<nom>.pla`, 'impossible de nommer le planning de l\'intervenant', [
+				{ reason: problem, expected: 'une semaine de 1 à 53 et un nom avec au moins une lettre, par exemple « C. Gross »' },
+			]);
 		}
 		return new PlaFileName('Int', week, week, lastName);
 	}

@@ -4,6 +4,7 @@ const Intervention = require('./Planning/Intervention');
 
 const SIMULTANEOUS = 'affectation simultanée'; // même intervenant dans deux domiciles en même temps
 const UNMATCHED = 'sans correspondance';       // case présente d'un côté (domicile ou intervenant), pas de l'autre
+const BUSY = 'intervenant déjà prévu';         // événement importé alors qu'un domicile attend l'intervenant (SPEC_7)
 
 // Cherche les conflits entre les plannings d'une même semaine (SPEC_3).
 // Un domicile est reconnu par son nom et son adresse, un intervenant par son nom,
@@ -15,6 +16,7 @@ const UNMATCHED = 'sans correspondance';       // case présente d'un côté (do
 class ConflictDetector {
 	static SIMULTANEOUS = SIMULTANEOUS;
 	static UNMATCHED = UNMATCHED;
+	static BUSY = BUSY;
 
 	// domiciles, intervenants : les Planning qui couvrent la semaine étudiée.
 	// Renvoie { conflicts, unverifiable } : unverifiable liste les avertissements « non vérifiable »,
@@ -72,6 +74,26 @@ class ConflictDetector {
 
 		const unverifiable = [...missing.values()].map(({ subject, citedBy }) => `${subject}, cité par ${[...citedBy].join(', ')} : non vérifiable`);
 		return { conflicts: groupConsecutive(found), unverifiable };
+	}
+
+	// SPEC_7 : créneaux où l'intervenant a un événement dans son planning importé, alors qu'un
+	// planning de domicile le prévoit au même moment. Les conflits ont la même forme que ceux de detect.
+	static detectBusy(domiciles, intervenant) {
+		const found = [];
+		for (let day = 0; day < PlaFileContent.DAYS.length; day++) {
+			for (let slot = 0; slot < PlaFileContent.SLOTS; slot++) {
+				const text = intervenant.cell(day, slot);
+				if (isEmpty(text)) {
+					continue;
+				}
+				for (const domicile of domiciles) {
+					if (citesIntervenant(domicile.cell(day, slot), intervenant)) {
+						found.push({ type: BUSY, day, slot, plannings: [domicile, intervenant], cells: [domicile.cell(day, slot), text] });
+					}
+				}
+			}
+		}
+		return groupConsecutive(found);
 	}
 
 	// "lundi 06h30-07h00, sans correspondance : S20_Dom_Alberti.pla « Infirmière (C. Gross) », S20_Int_Gross.pla « vide »"

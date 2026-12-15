@@ -111,4 +111,21 @@ module.exports = {
 			unverifiable: ['aucun planning de domicile pour « M. Alberti (12 rue Basse, 99117 Tiloint) », cité par C. Gross : non vérifiable'],
 		});
 	},
+
+	'SPEC_7 : trouve les événements importés pendant une intervention prévue chez un domicile': () => {
+		const imported = gross({ 12: { 0: 'Formation (Lyon)' }, 13: { 0: 'Formation (Lyon)' }, 30: { 1: 'Cabinet (Tiloint)' } });
+		const conflicts = ConflictDetector.detectBusy([
+			alberti({ 13: { 0: NURSE }, 14: { 0: NURSE } }),
+			durand({ 30: { 1: 'Toilette (c. GROSS)' }, 40: { 2: NURSE } }),
+		], imported);
+		assert.deepStrictEqual(conflicts.map(ConflictDetector.describe), [
+			'lundi 06h30-07h00, intervenant déjà prévu : S20_Dom_Alberti.pla « Infirmière (C. Gross) », S20_Int_Gross.pla « Formation (Lyon) »',
+			'mardi 15h00-15h30, intervenant déjà prévu : S20_Dom_Durand.pla « Toilette (c. GROSS) », S20_Int_Gross.pla « Cabinet (Tiloint) »',
+		]);
+	},
+
+	'SPEC_7 : ignore les interventions des autres intervenants': () => {
+		const imported = gross({ 13: { 0: 'Formation (Lyon)' } });
+		assert.deepStrictEqual(ConflictDetector.detectBusy([alberti({ 13: { 0: 'Repas (Sodoxa)' } })], imported), []);
+	},
 };

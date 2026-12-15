@@ -159,6 +159,31 @@ module.exports = {
 		assert.deepStrictEqual(domicile({}).interventions(), []);
 	},
 
+	'écrit un planning qui se relit à l\'identique': () => {
+		withFiles({}, folder => {
+			const file = path.join(folder, 'S20_Dom_Alberti.pla');
+			const planning = domicile({ 13: 'Infirmière (C. Gross);vide;vide;vide;vide;vide;vide;' });
+			new Planning(file, planning.fileName, planning.content).save();
+			assert.strictEqual(fs.readFileSync(file, 'utf8'), planning.content.toString());
+			assert.deepStrictEqual(Planning.load(file).interventions().map(String), ['06h30-07h00 Infirmière (C. Gross)']);
+		});
+	},
+
+	'ne remplace jamais un fichier existant, et dit pourquoi l\'écriture échoue': () => {
+		withFile('S20_Dom_Alberti.pla', ALBERTI, file => {
+			const planning = domicile({});
+			assert.throws(() => new Planning(file, planning.fileName, planning.content).save(), error => {
+				assert.ok(error instanceof PlanningError);
+				assert.match(error.message, /impossible d'écrire le planning\.\n {2}ce fichier existe déjà et n'est pas remplacé\./);
+				return true;
+			});
+			assert.strictEqual(fs.readFileSync(file, 'utf8'), ALBERTI);
+
+			const absent = path.join(path.dirname(file), 'absent', 'S20_Dom_Alberti.pla');
+			assert.throws(() => new Planning(absent, planning.fileName, planning.content).save(), /écriture refusée \(ENOENT\)/);
+		});
+	},
+
 	'ne modifie pas le fichier lu (SPEC_NF_2)': () => {
 		withFile('S20_Dom_Alberti.pla', ALBERTI, file => {
 			const before = fs.readFileSync(file);

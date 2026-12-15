@@ -1,5 +1,6 @@
 const assert = require('node:assert');
 const FileName = require('../Core/FileFormat/FileName');
+const PlanningError = require('../Core/PlanningError');
 
 module.exports = {
 	'lit un planning de domicile sur une semaine': () => {
@@ -47,7 +48,7 @@ module.exports = {
 			'S20_Dom_Le Gall.pla',    // espace interdit dans le nom
 		];
 		for (const name of invalidNames) {
-			assert.throws(() => FileName.parse(name), /Modèle attendu/, `${name} aurait dû être refusé`);
+			assert.throws(() => FileName.parse(name), /Attendu : S<semaine>\[_<semaine>\]_<Dom\|Int>_<nom>\.pla/, `${name} aurait dû être refusé`);
 		}
 	},
 
@@ -61,8 +62,13 @@ module.exports = {
 		assert.throws(() => FileName.parse('S30_20_Int_Gross.pla'), /début \(30\) est après la semaine de fin \(20\)/);
 	},
 
-	'le message d\'erreur cite le fichier': () => {
-		assert.throws(() => FileName.parse('plannings/mauvais.pla'), /^Error: plannings\/mauvais\.pla : nom de fichier invalide/);
+	'lève une PlanningError qui cite le fichier': () => {
+		assert.throws(() => FileName.parse('plannings/mauvais.pla'), error => {
+			assert.ok(error instanceof PlanningError);
+			assert.strictEqual(error.file, 'plannings/mauvais.pla');
+			assert.match(error.message, /^plannings\/mauvais\.pla : nom de fichier invalide\.\n {2}le nom ne respecte pas le modèle\. Attendu : /);
+			return true;
+		});
 	},
 
 	'sait si une semaine est couverte': () => {

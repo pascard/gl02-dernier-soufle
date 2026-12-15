@@ -1,5 +1,6 @@
 const path = require('path');
 const Abnf = require('../Abnf');
+const PlanningError = require('../PlanningError');
 
 // Nom d'un fichier de planning PlanInfo, grammaire recopiée du cahier des charges (5.8.1).
 // L'ABNF ne tient pas compte de la casse, donc "s20_dom_alberti.PLA" est accepté
@@ -22,11 +23,11 @@ class FileName {
 	}
 
 	// Lit le nom d'un fichier, le dossier est ignoré.
-	// Lève une erreur en français qui rappelle le modèle attendu.
+	// Lève une PlanningError qui rappelle le modèle attendu.
 	static parse(filePath) {
 		const fileName = path.basename(filePath);
 		if (!GRAMMAR.test('nom-fichier', fileName)) {
-			throw invalid(filePath, 'Le nom ne respecte pas le modèle.');
+			throw invalid(filePath, 'le nom ne respecte pas le modèle');
 		}
 
 		// "S1_19_Int_Gross.pla" donne ["1", "19", "Int", "Gross"]. Aucun morceau ne contient "_".
@@ -50,9 +51,9 @@ class FileName {
 			.normalize('NFD').replace(/\p{M}/gu, '')
 			.replace(/[^A-Za-z0-9-]/g, '');
 
-		const problem = weekProblem(week, week) || (GRAMMAR.test('nom', lastName) ? null : `Le nom "${fullName}" ne contient aucune lettre utilisable.`);
+		const problem = weekProblem(week, week) || (GRAMMAR.test('nom', lastName) ? null : `le nom "${fullName}" ne contient aucune lettre utilisable`);
 		if (problem) {
-			throw new Error(`Impossible de nommer le planning de l'intervenant. ${problem}`);
+			throw new Error(`Impossible de nommer le planning de l'intervenant : ${problem}.`);
 		}
 		return new FileName('Int', week, week, lastName);
 	}
@@ -81,17 +82,17 @@ class FileName {
 function weekProblem(firstWeek, lastWeek) {
 	for (const week of [firstWeek, lastWeek]) {
 		if (!Number.isInteger(week) || week < 1 || week > 53) {
-			return `La semaine ${week} n'existe pas : une semaine va de 1 à 53.`;
+			return `la semaine ${week} n'existe pas, une semaine va de 1 à 53`;
 		}
 	}
 	if (firstWeek > lastWeek) {
-		return `La semaine de début (${firstWeek}) est après la semaine de fin (${lastWeek}).`;
+		return `la semaine de début (${firstWeek}) est après la semaine de fin (${lastWeek})`;
 	}
 	return null;
 }
 
-function invalid(filePath, cause) {
-	return new Error(`${filePath} : nom de fichier invalide. ${cause} Modèle attendu : ${MODEL}.`);
+function invalid(filePath, reason) {
+	return new PlanningError(filePath, 'nom de fichier invalide', [{ reason, expected: MODEL }]);
 }
 
 module.exports = FileName;

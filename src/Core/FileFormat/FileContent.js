@@ -4,6 +4,7 @@
 //   lignes 3-50  48 créneaux d'une demi-heure, 7 cases terminées par ";"
 // Lignes séparées par CRLF, la dernière peut ne pas en avoir.
 const Abnf = require('../Abnf');
+const PlanningError = require('../PlanningError');
 
 // Règles du cahier des charges (5.8.2) vérifiées ligne par ligne, pour pouvoir dire
 // quelle ligne est fausse. Le découpage en 50 lignes et les CRLF de planning-dom et
@@ -59,16 +60,16 @@ class FileContent {
 		return new FileContent(type, name, detail, cells);
 	}
 
-	// Vérifie tout le fichier avant de refuser, pour donner toutes les erreurs d'un coup.
-	// L'erreur levée garde la liste dans error.errors.
-	static parse(text, type, source = 'fichier') {
+	// Vérifie tout le fichier avant de refuser, pour donner tous les problèmes d'un coup
+	// dans une seule PlanningError.
+	static parse(text, type, file = 'fichier') {
 		const format = FORMATS[type];
-		const errors = [];
+		const problems = [];
 
 		const rawLines = text.split('\n');
 		const lfLine = rawLines.slice(0, -1).findIndex(line => !line.endsWith('\r'));
 		if (lfLine !== -1) {
-			errors.push(`ligne ${lfLine + 1} : la ligne se termine par LF seul. Attendu : CRLF (\\r\\n), comme dans les fichiers PlanInfo.`);
+			problems.push({ line: lfLine + 1, reason: 'la ligne se termine par LF seul', expected: 'CRLF (\\r\\n), comme dans les fichiers PlanInfo' });
 		}
 		const lines = rawLines.map(line => line.replace(/\r$/, ''));
 		if (lines[lines.length - 1] === '') {
@@ -76,12 +77,12 @@ class FileContent {
 		}
 
 		if (lines.length !== 2 + SLOTS) {
-			errors.push(`le fichier compte ${lines.length} lignes au lieu de 50. Attendu : un titre, la ligne des jours, puis 48 lignes de créneaux.`);
+			problems.push({ reason: `le fichier compte ${lines.length} lignes au lieu de 50`, expected: 'un titre, la ligne des jours, puis 48 lignes de créneaux' });
 		}
 
 		const title = lines[0] ?? '';
 		if (!GRAMMAR.test(format.title, title)) {
-			errors.push(`ligne 1 : titre « ${title} » invalide. Attendu : ${format.expectedTitle}.`);
+			problems.push({ line: 1, reason: `titre « ${title} » invalide`, expected: format.expectedTitle });
 		}
 		// Le nom et le détail sont séparés par le premier " -- " (5.8.2).
 		const separator = title.indexOf(' -- ');
@@ -89,35 +90,34 @@ class FileContent {
 		const detail = title.slice(separator + ' -- '.length);
 
 		if (lines.length > 1 && !GRAMMAR.test('jours', lines[1])) {
-			errors.push(`ligne 2 : « ${lines[1]} » n'est pas la ligne des jours. Attendu : ${DAYS_LINE}.`);
+			problems.push({ line: 2, reason: `« ${lines[1]} » n'est pas la ligne des jours`, expected: DAYS_LINE });
 		}
 
 		const cells = [];
 		for (let slot = 0; slot < SLOTS && slot + 2 < lines.length; slot++) {
-			const where = `ligne ${slot + 3} (créneau ${slotTime(slot)})`;
+			const line = slot + 3;
+			const where = `créneau ${slotTime(slot)}`;
 			const row = lines[slot + 2].split(';');
 			const afterLastCell = row.pop();
 
 			if (row.length !== DAYS.length) {
-				errors.push(`${where} : ${row.length} case(s) terminée(s) par « ; » au lieu de 7. Attendu : une case par jour, chacune suivie de « ; ».`);
+				problems.push({ line, where, reason: `${row.length} case(s) terminée(s) par « ; » au lieu de 7`, expected: 'une case par jour, chacune suivie de « ; »' });
 				continue;
 			}
 			if (afterLastCell !== '') {
-				errors.push(`${where} : texte « ${afterLastCell} » après la septième case. Attendu : rien après le dernier « ; ».`);
+				problems.push({ line, where, reason: `texte « ${afterLastCell} » après la septième case`, expected: 'rien après le dernier « ; »' });
 				continue;
 			}
 			row.forEach((cell, day) => {
 				if (!GRAMMAR.test(format.cell, cell)) {
-					errors.push(`${where}, ${DAYS[day]} : case « ${cell} » invalide. Attendu : ${format.expectedCell}.`);
+					problems.push({ line, where: `${where}, ${DAYS[day]}`, reason: `case « ${cell} » invalide`, expected: format.expectedCell });
 				}
 			});
 			cells.push(row);
 		}
 
-		if (errors.length > 0) {
-			const error = new Error(`${source} : contenu invalide.\n${errors.map(line => `  ${line}`).join('\n')}`);
-			error.errors = errors;
-			throw error;
+		if (problems.length > 0) {
+			throw new PlanningError(file, 'contenu invalide, fichier refusé', problems);
 		}
 		return new FileContent(type, name, detail, cells);
 	}

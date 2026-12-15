@@ -1,5 +1,6 @@
 const assert = require('node:assert');
 const FileContent = require('../Core/FileFormat/FileContent');
+const PlanningError = require('../Core/PlanningError');
 
 const DOM_TITLE = '### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint';
 const INT_TITLE = '### C. Gross -- Infirmière';
@@ -15,11 +16,13 @@ function crlf(lines) {
 	return lines.join('\r\n');
 }
 
+// Les problèmes trouvés, écrits comme dans le message d'erreur.
 function errorsOf(text, type) {
 	try {
 		FileContent.parse(text, type);
 	} catch (error) {
-		return error.errors;
+		assert.ok(error instanceof PlanningError);
+		return error.problems.map(PlanningError.describe);
 	}
 	assert.fail('le contenu aurait dû être refusé');
 }
@@ -71,7 +74,7 @@ module.exports = {
 		lines[17] = EMPTY_ROW + '8h';
 		assert.throws(
 			() => FileContent.parse(crlf(lines), 'Int', 'S20_Int_Gross.pla'),
-			/S20_Int_Gross\.pla : contenu invalide\.\n {2}ligne 18 \(créneau 07h30\) : texte « 8h » après la septième case/
+			/S20_Int_Gross\.pla : contenu invalide, fichier refusé\.\n {2}ligne 18 \(créneau 07h30\) : texte « 8h » après la septième case/
 		);
 	},
 
@@ -125,14 +128,14 @@ module.exports = {
 		for (const cell of invalidCells) {
 			const lines = planningLines(DOM_TITLE);
 			lines[4] = `vide;${cell};vide;vide;vide;vide;vide;`;
-			assert.match(errorsOf(crlf(lines), 'Dom')[0], /^ligne 5 \(créneau 01h00\), mardi : case « .* » invalide/, cell);
+			assert.match(errorsOf(crlf(lines), 'Dom')[0], /^ligne 5 \(créneau 01h00, mardi\) : case « .* » invalide/, cell);
 		}
 	},
 
 	'exige un espace avant la parenthèse dans un planning d\'intervenant': () => {
 		const lines = planningLines(INT_TITLE);
 		lines[2] = 'M. Alberti(55 rue Pinel);vide;vide;vide;vide;vide;vide;';
-		assert.match(errorsOf(crlf(lines), 'Int')[0], /lundi : case « M\. Alberti\(55 rue Pinel\) » invalide/);
+		assert.match(errorsOf(crlf(lines), 'Int')[0], /lundi\) : case « M\. Alberti\(55 rue Pinel\) » invalide/);
 	},
 
 	'refuse les fins de ligne LF': () => {

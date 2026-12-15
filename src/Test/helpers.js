@@ -2,6 +2,9 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const FileName = require('../Core/FileFormat/FileName');
+const FileContent = require('../Core/FileFormat/FileContent');
+const Planning = require('../Core/Planning/Planning');
 
 const DAYS_LINE = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
 const EMPTY_ROW = 'vide;'.repeat(7);
@@ -20,6 +23,13 @@ function row(cells) {
 	return Array.from({ length: 7 }, (_, day) => `${cells[day] ?? 'vide'};`).join('');
 }
 
+// Planning construit en mémoire, sans fichier sur le disque. Le type vient du nom du fichier.
+//   memoryPlanning('S20_Dom_Alberti.pla', '### M. Alberti -- 55 bis, rue Pinel', { 13: row({ 0: 'Infirmière (C. Gross)' }) })
+function memoryPlanning(fileName, title, rows) {
+	const name = FileName.parse(fileName);
+	return new Planning(fileName, name, FileContent.parse(plaText(title, rows), name.type, fileName));
+}
+
 // Écrit les fichiers dans un dossier temporaire, lance le test, puis supprime le dossier.
 //   withFiles({ 'planningDom/S20_Dom_Alberti.pla': texte }, folder => { ... })
 function withFiles(files, test) {
@@ -36,4 +46,4 @@ function withFiles(files, test) {
 	}
 }
 
-module.exports = { EMPTY_ROW, plaText, row, withFiles };
+module.exports = { EMPTY_ROW, plaText, row, memoryPlanning, withFiles };

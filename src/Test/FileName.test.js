@@ -1,6 +1,6 @@
 const assert = require('node:assert');
 const FileName = require('../Core/FileFormat/FileName');
-const PlanningError = require('../Core/PlanningError');
+const PlanningError = require('../Core/Planning/PlanningError');
 
 module.exports = {
 	'lit un planning de domicile sur une semaine': () => {

@@ -2,8 +2,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const Planning = require('../Core/Planning');
-const PlanningError = require('../Core/PlanningError');
+const Planning = require('../Core/Planning/Planning');
+const PlanningError = require('../Core/Planning/PlanningError');
 
 const DAYS_LINE = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
 const EMPTY_ROW = 'vide;'.repeat(7);

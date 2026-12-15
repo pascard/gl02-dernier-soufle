@@ -1,6 +1,6 @@
 const path = require('path');
 const Abnf = require('../Abnf');
-const PlanningError = require('../PlanningError');
+const PlanningError = require('../Planning/PlanningError');
 
 // Nom d'un fichier de planning PlanInfo, grammaire recopiée du cahier des charges (5.8.1).
 // L'ABNF ne tient pas compte de la casse, donc "s20_dom_alberti.PLA" est accepté

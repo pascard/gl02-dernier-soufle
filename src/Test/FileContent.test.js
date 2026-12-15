@@ -1,6 +1,6 @@
 const assert = require('node:assert');
 const FileContent = require('../Core/FileFormat/FileContent');
-const PlanningError = require('../Core/PlanningError');
+const PlanningError = require('../Core/Planning/PlanningError');
 
 const DOM_TITLE = '### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint';
 const INT_TITLE = '### C. Gross -- Infirmière';

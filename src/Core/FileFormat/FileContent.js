@@ -4,7 +4,7 @@
 //   lignes 3-50  48 créneaux d'une demi-heure, 7 cases terminées par ";"
 // Lignes séparées par CRLF, la dernière peut ne pas en avoir.
 const Abnf = require('../Abnf');
-const PlanningError = require('../PlanningError');
+const PlanningError = require('../Planning/PlanningError');
 
 // Règles du cahier des charges (5.8.2) vérifiées ligne par ligne, pour pouvoir dire
 // quelle ligne est fausse. Le découpage en 50 lignes et les CRLF de planning-dom et

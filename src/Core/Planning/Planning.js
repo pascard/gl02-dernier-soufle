@@ -1,6 +1,6 @@
 const fs = require('fs');
-const FileName = require('./FileFormat/FileName');
-const FileContent = require('./FileFormat/FileContent');
+const FileName = require('../FileFormat/FileName');
+const FileContent = require('../FileFormat/FileContent');
 const PlanningError = require('./PlanningError');
 
 // Un planning PlanInfo chargé en mémoire : ce que dit le nom du fichier (type, semaines)

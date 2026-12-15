@@ -1,0 +1,97 @@
+const assert = require('node:assert');
+const FileName = require('../Core/FileFormat/FileName');
+
+module.exports = {
+	'lit un planning de domicile sur une semaine': () => {
+		const file = FileName.parse('S20_Dom_Alberti.pla');
+		assert.strictEqual(file.type, 'Dom');
+		assert.strictEqual(file.firstWeek, 20);
+		assert.strictEqual(file.lastWeek, 20);
+		assert.strictEqual(file.name, 'Alberti');
+		assert.ok(file.isDomicile());
+	},
+
+	'lit un planning d\'intervenant sur plusieurs semaines': () => {
+		const file = FileName.parse('S1_19_Int_Gross.pla');
+		assert.strictEqual(file.type, 'Int');
+		assert.strictEqual(file.firstWeek, 1);
+		assert.strictEqual(file.lastWeek, 19);
+		assert.strictEqual(file.name, 'Gross');
+		assert.ok(!file.isDomicile());
+	},
+
+	'ignore le dossier du fichier': () => {
+		const file = FileName.parse('plannings/planningDom/S20_Dom_Alberti.pla');
+		assert.strictEqual(file.name, 'Alberti');
+	},
+
+	'accepte les chiffres et les tirets dans le nom': () => {
+		assert.strictEqual(FileName.parse('S20_Dom_Le-Gall2.pla').name, 'Le-Gall2');
+	},
+
+	'ne tient pas compte de la casse de S, Dom, Int et .pla': () => {
+		const file = FileName.parse('s20_dom_Alberti.PLA');
+		assert.strictEqual(file.type, 'Dom');
+		assert.strictEqual(file.toString(), 'S20_Dom_Alberti.pla');
+	},
+
+	'refuse un nom qui ne respecte pas le modèle': () => {
+		const invalidNames = [
+			'S20_Alberti.pla',        // type manquant
+			'S20_Ext_Alberti.pla',    // type inconnu
+			'S20_Dom_Alberti.txt',    // mauvaise extension
+			'20_Dom_Alberti.pla',     // S manquant
+			'S100_Dom_Alberti.pla',   // semaine sur trois chiffres
+			'S20_Dom_.pla',           // nom vide
+			'S20_Dom_Lefèvre.pla',    // accent interdit dans le nom
+			'S20_Dom_Le Gall.pla',    // espace interdit dans le nom
+		];
+		for (const name of invalidNames) {
+			assert.throws(() => FileName.parse(name), /Modèle attendu/, `${name} aurait dû être refusé`);
+		}
+	},
+
+	'refuse une semaine hors de 1 à 53': () => {
+		assert.throws(() => FileName.parse('S0_Dom_Alberti.pla'), /semaine 0 n'existe pas/);
+		assert.throws(() => FileName.parse('S54_Dom_Alberti.pla'), /semaine 54 n'existe pas/);
+		assert.throws(() => FileName.parse('S1_54_Int_Gross.pla'), /semaine 54 n'existe pas/);
+	},
+
+	'refuse une semaine de début après la semaine de fin': () => {
+		assert.throws(() => FileName.parse('S30_20_Int_Gross.pla'), /début \(30\) est après la semaine de fin \(20\)/);
+	},
+
+	'le message d\'erreur cite le fichier': () => {
+		assert.throws(() => FileName.parse('plannings/mauvais.pla'), /^Error: plannings\/mauvais\.pla : nom de fichier invalide/);
+	},
+
+	'sait si une semaine est couverte': () => {
+		const file = FileName.parse('S21_52_Int_Gross.pla');
+		assert.ok(file.covers(21));
+		assert.ok(file.covers(30));
+		assert.ok(file.covers(52));
+		assert.ok(!file.covers(20));
+		assert.ok(!file.covers(53));
+	},
+
+	'décrit ses semaines pour les messages': () => {
+		assert.strictEqual(FileName.parse('S20_Dom_Alberti.pla').describeWeeks(), 'semaine 20');
+		assert.strictEqual(FileName.parse('S21_52_Int_Gross.pla').describeWeeks(), 'semaines 21 à 52');
+	},
+
+	'redonne le nom du fichier': () => {
+		assert.strictEqual(FileName.parse('S20_Dom_Alberti.pla').toString(), 'S20_Dom_Alberti.pla');
+		assert.strictEqual(FileName.parse('S1_19_Int_Gross.pla').toString(), 'S1_19_Int_Gross.pla');
+	},
+
+	'nomme le planning créé à l\'import (SPEC_7)': () => {
+		assert.strictEqual(FileName.forIntervenant(45, 'C. Gross').toString(), 'S45_Int_Gross.pla');
+		assert.strictEqual(FileName.forIntervenant(45, 'Gross').toString(), 'S45_Int_Gross.pla');
+		assert.strictEqual(FileName.forIntervenant(3, '  Jean   Lefèvre ').toString(), 'S3_Int_Lefevre.pla');
+	},
+
+	'refuse de nommer un planning sans nom ou avec une semaine invalide': () => {
+		assert.throws(() => FileName.forIntervenant(45, '   '), /aucune lettre utilisable/);
+		assert.throws(() => FileName.forIntervenant(54, 'Gross'), /semaine 54 n'existe pas/);
+	},
+};

@@ -2,6 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { stripVTControlCharacters } = require('node:util');
 const PlaFileName = require('../Core/PlaFormat/PlaFileName');
 const PlaFileContent = require('../Core/PlaFormat/PlaFileContent');
 const Planning = require('../Core/Planning/Planning');
@@ -46,4 +47,22 @@ function withFiles(files, test) {
 	}
 }
 
-module.exports = { EMPTY_ROW, plaText, row, memoryPlanning, withFiles };
+// Lance un endpoint comme Caporal le ferait, avec un faux logger.
+// Rend les messages sans couleurs, [niveau, texte], et le code de sortie demandé par l'endpoint,
+// puis remet le code de sortie du gestionnaire de tests.
+//   runEndpoint(check, { files: ['S20_Dom_Alberti.pla'] })
+function runEndpoint(endpoint, args, options = {}) {
+	const messages = [];
+	const log = level => text => messages.push([level, stripVTControlCharacters(text)]);
+	const logger = { info: log('info'), warn: log('warn'), error: log('error') };
+	const before = process.exitCode;
+	process.exitCode = undefined;
+	try {
+		endpoint({ args, options, logger });
+		return { messages, exitCode: process.exitCode };
+	} finally {
+		process.exitCode = before;
+	}
+}
+
+module.exports = { EMPTY_ROW, plaText, row, memoryPlanning, withFiles, runEndpoint };

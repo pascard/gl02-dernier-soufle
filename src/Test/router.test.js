@@ -22,4 +22,11 @@ module.exports = {
 			assert.strictEqual(typeof require(path.join(endpointFolder, name)), 'function', `${name}.js n'exporte pas une fonction`);
 		}
 	},
+
+	'refuse une semaine hors de 1 à 53, avant de lancer l\'endpoint': async () => {
+		for (const week of ['abc', '0', '54', '2.5', '-3']) {
+			await assert.rejects(cli.exec(['show', 'S20_Dom_Alberti.pla', week]), { message: `semaine « ${week} » invalide : un numéro de 1 à 53 est attendu` });
+			await assert.rejects(cli.exec(['chart-interventions', 'plannings', '1', week, 'out.svg']), /invalide : un numéro de 1 à 53/);
+		}
+	},
 };

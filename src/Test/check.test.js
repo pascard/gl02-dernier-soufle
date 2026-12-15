@@ -1,26 +1,16 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { stripVTControlCharacters } = require('node:util');
 const check = require('../Endpoint/check');
-const { plaText, withFiles } = require('./helpers');
+const { plaText, withFiles, runEndpoint } = require('./helpers');
 
 const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;' });
 const GROSS = plaText('### C. Gross -- Infirmière', { 13: 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;vide;vide;' });
 // Même erreur que le fichier de référence refusé : « 8h » après la septième case, ligne 18.
 const GROSS_8H = plaText('### C. Gross -- Infirmière', { 15: 'vide;vide;M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;8h' });
 
-// Lance l'endpoint comme Caporal le ferait. Rend les messages sans couleurs, ["info", texte],
-// et le code de sortie demandé, puis remet celui du gestionnaire de tests.
 function run(files) {
-	const messages = [];
-	const log = level => text => messages.push([level, stripVTControlCharacters(text)]);
-	const before = process.exitCode;
-	process.exitCode = undefined;
-	check({ args: { files }, logger: { info: log('info'), error: log('error') } });
-	const exitCode = process.exitCode;
-	process.exitCode = before;
-	return { messages, exitCode };
+	return runEndpoint(check, { files });
 }
 
 module.exports = {

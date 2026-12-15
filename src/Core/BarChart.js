@@ -21,6 +21,8 @@ class BarChart {
 
 	// Description Vega-Lite du graphique.
 	toSpec() {
+		// Les valeurs sont des nombres entiers : au plus une graduation par unité, jamais de 0,5.
+		const tickCount = Math.min(Math.max(1, ...this.bars.map(({ value }) => value)), 8);
 		return {
 			$schema: 'https://vega.github.io/schema/vega-lite/v4.json',
 			title: { text: this.title, offset: 12 },
@@ -29,7 +31,7 @@ class BarChart {
 			data: { values: this.bars.map(({ label, value }) => ({ label: String(label), value })) },
 			encoding: {
 				x: { field: 'label', type: 'ordinal', sort: null, title: this.xTitle, axis: { labelAngle: 0 } },
-				y: { field: 'value', type: 'quantitative', title: this.yTitle, axis: { tickMinStep: 1 } },
+				y: { field: 'value', type: 'quantitative', title: this.yTitle, axis: { tickCount } },
 			},
 			layer: [
 				{ mark: 'bar' },

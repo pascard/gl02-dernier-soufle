@@ -73,9 +73,18 @@ class PlanningFolder {
 	}
 
 	// Tous les plannings d'un domicile, sans tenir compte de la casse ni des espaces en trop.
+	// Domicile inconnu : PlanningError qui liste les domiciles disponibles (SPEC_4, SPEC_5).
 	findDomicile(name) {
 		const wanted = Intervention.normalize(name);
-		return this.domiciles().filter(planning => Intervention.normalize(planning.name) === wanted);
+		const plannings = this.domiciles().filter(planning => Intervention.normalize(planning.name) === wanted);
+		if (plannings.length === 0) {
+			const known = this.domicileNames();
+			throw new PlanningError(this.path, `domicile inconnu « ${name} »`, [{
+				reason: 'aucun planning de domicile à ce nom',
+				expected: known.length > 0 ? `un de ces domiciles : ${known.join(', ')}` : 'un dossier planningDom qui contient des plannings',
+			}]);
+		}
+		return plannings;
 	}
 }
 

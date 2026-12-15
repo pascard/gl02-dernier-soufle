@@ -60,6 +60,16 @@ module.exports = {
 		assert.deepStrictEqual(values, ['3', '2', '0', '4', '1', '0', '2']);
 	},
 
+	'gradue l\'axe des valeurs en nombres entiers': async () => {
+		const graduations = async max => {
+			const written = texts(await new BarChart('t', 'jour', 'n', [{ label: 'lundi', value: max }, { label: 'mardi', value: 0 }]).toSvg());
+			return written.slice(written.indexOf('jour') + 1, written.indexOf('n'));
+		};
+		assert.deepStrictEqual(await graduations(1), ['0', '1']);
+		assert.deepStrictEqual(await graduations(3), ['0', '1', '2', '3']);
+		assert.ok((await graduations(47)).every(label => /^\d+$/.test(label)));
+	},
+
 	'accepte des étiquettes numériques': async () => {
 		assert.deepStrictEqual(perWeek.toSpec().data.values, [{ label: '20', value: 12 }, { label: '21', value: 0 }]);
 		assert.ok(texts(await perWeek.toSvg()).includes('21'));

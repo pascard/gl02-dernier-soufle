@@ -81,8 +81,21 @@ module.exports = {
 		withFiles(FILES, folder => {
 			const loaded = PlanningFolder.load(folder);
 			assert.deepStrictEqual(names(loaded.findDomicile(' m.  ALBERTI ')), ['S20_Dom_Alberti.pla', 'S21_52_Dom_Alberti.pla']);
-			assert.deepStrictEqual(loaded.findDomicile('Inconnu'), []);
-			assert.deepStrictEqual(loaded.findDomicile('A. Martin'), []); // c'est un intervenant
+		});
+	},
+
+	'refuse un domicile inconnu en listant les domiciles disponibles': () => {
+		withFiles(FILES, folder => {
+			const loaded = PlanningFolder.load(folder);
+			assert.throws(() => loaded.findDomicile('Inconnu'), error => {
+				assert.ok(error instanceof PlanningError);
+				assert.strictEqual(error.message, [
+					`${folder} : domicile inconnu « Inconnu ».`,
+					'  aucun planning de domicile à ce nom. Attendu : un de ces domiciles : B. Durand, M. Alberti.',
+				].join('\n'));
+				return true;
+			});
+			assert.throws(() => loaded.findDomicile('A. Martin'), /domicile inconnu « A\. Martin »/); // c'est un intervenant
 		});
 	},
 

@@ -23,7 +23,7 @@ module.exports = async ({ args, options, logger }) => {
 			logger.warn('des plannings de domicile sont ignorés : les totaux sont partiels.');
 		}
 
-		const domiciles = options.domicile ? findDomicile(folder, String(options.domicile)) : folder.domiciles();
+		const domiciles = options.domicile ? folder.findDomicile(String(options.domicile)) : folder.domiciles();
 		const bars = [];
 		for (let week = from; week <= to; week++) {
 			const plannings = domiciles.filter(planning => planning.covers(week));
@@ -44,16 +44,3 @@ module.exports = async ({ args, options, logger }) => {
 		process.exitCode = 1;
 	}
 };
-
-// Plannings du domicile demandé. Domicile inconnu : la liste des domiciles disponibles.
-function findDomicile(folder, name) {
-	const plannings = folder.findDomicile(name);
-	if (plannings.length === 0) {
-		const known = folder.domicileNames();
-		throw new PlanningError(folder.path, `domicile inconnu « ${name} »`, [{
-			reason: 'aucun planning de domicile à ce nom',
-			expected: known.length > 0 ? `un de ces domiciles : ${known.join(', ')}` : 'un dossier planningDom qui contient des plannings',
-		}]);
-	}
-	return plannings;
-}

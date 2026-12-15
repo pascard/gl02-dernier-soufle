@@ -1,23 +1,11 @@
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const Planning = require('../Core/Planning/Planning');
 const FileName = require('../Core/FileFormat/FileName');
 const FileContent = require('../Core/FileFormat/FileContent');
 const PlanningError = require('../Core/Planning/PlanningError');
-
-const DAYS_LINE = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
-const EMPTY_ROW = 'vide;'.repeat(7);
-
-// Texte d'un .pla vide, avec les lignes de créneaux données : { 13: 'Infirmière (C. Gross);vide;...' }.
-function plaText(title, rows = {}) {
-	const lines = [title, DAYS_LINE, ...Array(48).fill(EMPTY_ROW)];
-	for (const [slot, row] of Object.entries(rows)) {
-		lines[Number(slot) + 2] = row;
-	}
-	return lines.join('\r\n');
-}
+const { EMPTY_ROW, plaText, row, withFiles } = require('./helpers');
 
 // Planning de domicile construit en mémoire, sans fichier sur le disque.
 function domicile(rows) {
@@ -25,21 +13,9 @@ function domicile(rows) {
 	return new Planning('S20_Dom_Alberti.pla', FileName.parse('S20_Dom_Alberti.pla'), FileContent.parse(text, 'Dom'));
 }
 
-// Une ligne de créneau : un texte par jour, "vide" pour les jours non donnés.
-function row(cells) {
-	return Array.from({ length: 7 }, (_, day) => `${cells[day] ?? 'vide'};`).join('');
-}
-
-// Écrit le fichier dans un dossier temporaire, lance le test, puis supprime le dossier.
+// Écrit un seul fichier dans un dossier temporaire et donne son chemin au test.
 function withFile(fileName, text, test) {
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'dernier-soufle-'));
-	try {
-		const file = path.join(folder, fileName);
-		fs.writeFileSync(file, text, 'utf8');
-		test(file, folder);
-	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
-	}
+	withFiles({ [fileName]: text }, folder => test(path.join(folder, fileName), folder));
 }
 
 function refusal(file) {

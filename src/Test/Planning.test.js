@@ -3,18 +3,31 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const Planning = require('../Core/Planning/Planning');
+const FileName = require('../Core/FileFormat/FileName');
+const FileContent = require('../Core/FileFormat/FileContent');
 const PlanningError = require('../Core/Planning/PlanningError');
 
 const DAYS_LINE = 'lundi;mardi;mercredi;jeudi;vendredi;samedi;dimanche';
 const EMPTY_ROW = 'vide;'.repeat(7);
 
-// Texte d'un .pla vide, avec une ligne remplie si besoin. lines[slot + 2] est le créneau "slot".
-function plaText(title, slot, row) {
+// Texte d'un .pla vide, avec les lignes de créneaux données : { 13: 'Infirmière (C. Gross);vide;...' }.
+function plaText(title, rows = {}) {
 	const lines = [title, DAYS_LINE, ...Array(48).fill(EMPTY_ROW)];
-	if (slot !== undefined) {
-		lines[slot + 2] = row;
+	for (const [slot, row] of Object.entries(rows)) {
+		lines[Number(slot) + 2] = row;
 	}
 	return lines.join('\r\n');
+}
+
+// Planning de domicile construit en mémoire, sans fichier sur le disque.
+function domicile(rows) {
+	const text = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', rows);
+	return new Planning('S20_Dom_Alberti.pla', FileName.parse('S20_Dom_Alberti.pla'), FileContent.parse(text, 'Dom'));
+}
+
+// Une ligne de créneau : un texte par jour, "vide" pour les jours non donnés.
+function row(cells) {
+	return Array.from({ length: 7 }, (_, day) => `${cells[day] ?? 'vide'};`).join('');
 }
 
 // Écrit le fichier dans un dossier temporaire, lance le test, puis supprime le dossier.
@@ -39,8 +52,8 @@ function refusal(file) {
 	assert.fail(`${file} aurait dû être refusé`);
 }
 
-const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', 13, 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;');
-const GROSS = plaText('### C. Gross -- Infirmière', 13, 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;vide;vide;');
+const ALBERTI = plaText('### M. Alberti -- 55 bis, rue Pinel, 99117 Tiloint', { 13: 'Infirmière (C. Gross);vide;Repas(Sodoxa);vide;vide;vide;vide;' });
+const GROSS = plaText('### C. Gross -- Infirmière', { 13: 'M. Alberti (55 bis, rue Pinel, 99117 Tiloint);vide;vide;vide;vide;vide;vide;' });
 
 module.exports = {
 	'charge un planning de domicile': () => {
@@ -96,7 +109,7 @@ module.exports = {
 	},
 
 	'refuse un contenu invalide en donnant le chemin': () => {
-		withFile('S20_Int_Gross.pla', plaText('### C. Gross -- Infirmière', 15, EMPTY_ROW + '8h'), file => {
+		withFile('S20_Int_Gross.pla', plaText('### C. Gross -- Infirmière', { 15: EMPTY_ROW + '8h' }), file => {
 			const error = refusal(file);
 			assert.strictEqual(error.file, file);
 			assert.strictEqual(error.summary, 'contenu invalide, fichier refusé');
@@ -106,9 +119,68 @@ module.exports = {
 
 	'vérifie le contenu selon le type donné par le nom': () => {
 		// "M. Alberti(55 rue Pinel)" est une prestation valide, mais un bénéficiaire exige une espace.
-		const text = plaText('### C. Gross -- Infirmière', 0, 'M. Alberti(55 rue Pinel);vide;vide;vide;vide;vide;vide;');
+		const text = plaText('### C. Gross -- Infirmière', { 0: 'M. Alberti(55 rue Pinel);vide;vide;vide;vide;vide;vide;' });
 		withFile('S20_Dom_Gross.pla', text, file => assert.doesNotThrow(() => Planning.load(file)));
 		withFile('S20_Int_Gross.pla', text, file => assert.strictEqual(refusal(file).problems[0].line, 3));
+	},
+
+	'regroupe les cases identiques qui se suivent en une intervention': () => {
+		const interventions = domicile({
+			13: row({ 0: 'Infirmière (C. Gross)' }),
+			14: row({ 0: 'Infirmière (C. Gross)' }),
+			15: row({ 0: 'Infirmière (C. Gross)' }),
+		}).interventions();
+
+		assert.strictEqual(interventions.length, 1);
+		assert.strictEqual(interventions[0].day, 0);
+		assert.strictEqual(interventions[0].firstSlot, 13);
+		assert.strictEqual(interventions[0].lastSlot, 15);
+		assert.strictEqual(interventions[0].toString(), '06h30-08h00 Infirmière (C. Gross)');
+	},
+
+	'sépare deux contenus différents qui se suivent': () => {
+		const interventions = domicile({
+			13: row({ 0: 'Infirmière (C. Gross)' }),
+			14: row({ 0: 'Repas(Sodoxa)' }),
+		}).interventions();
+		assert.deepStrictEqual(interventions.map(String), ['06h30-07h00 Infirmière (C. Gross)', '07h00-07h30 Repas(Sodoxa)']);
+	},
+
+	'sépare le même contenu s\'il y a une case vide entre les deux': () => {
+		const interventions = domicile({
+			13: row({ 0: 'Infirmière (C. Gross)' }),
+			15: row({ 0: 'Infirmière (C. Gross)' }),
+		}).interventions();
+		assert.deepStrictEqual(interventions.map(String), ['06h30-07h00 Infirmière (C. Gross)', '07h30-08h00 Infirmière (C. Gross)']);
+	},
+
+	'ne regroupe pas deux jours différents': () => {
+		const interventions = domicile({
+			47: row({ 0: 'Garde (C. Gross)' }),
+			0: row({ 1: 'Garde (C. Gross)' }),
+		}).interventions();
+		assert.deepStrictEqual(interventions.map(i => `${i.dayName()} ${i}`), [
+			'lundi 23h30-24h00 Garde (C. Gross)',
+			'mardi 00h00-00h30 Garde (C. Gross)',
+		]);
+	},
+
+	'trie par jour puis par heure, et ignore les cases vides': () => {
+		const interventions = domicile({
+			2: row({ 0: 'VIDE', 6: 'Ménage (B. Durand)' }),
+			20: row({ 3: 'Repas(Sodoxa)', 0: 'Infirmière (C. Gross)' }),
+			5: row({ 3: 'Toilette (A. Martin)' }),
+		}).interventions();
+		assert.deepStrictEqual(interventions.map(i => `${i.dayName()} ${i}`), [
+			'lundi 10h00-10h30 Infirmière (C. Gross)',
+			'jeudi 02h30-03h00 Toilette (A. Martin)',
+			'jeudi 10h00-10h30 Repas(Sodoxa)',
+			'dimanche 01h00-01h30 Ménage (B. Durand)',
+		]);
+	},
+
+	'n\'a aucune intervention si toutes les cases sont vides': () => {
+		assert.deepStrictEqual(domicile({}).interventions(), []);
 	},
 
 	'ne modifie pas le fichier lu (SPEC_NF_2)': () => {

@@ -47,6 +47,9 @@ const FORMATS = {
 };
 
 class FileContent {
+	static DAYS = DAYS;   // 'lundi' à 'dimanche'
+	static SLOTS = SLOTS; // 48 créneaux d'une demi-heure par jour
+
 	constructor(type, name, detail, cells) {
 		this.type = type;     // 'Dom' ou 'Int', donné par le nom du fichier
 		this.name = name;     // M. Alberti, C. Gross
@@ -96,7 +99,7 @@ class FileContent {
 		const cells = [];
 		for (let slot = 0; slot < SLOTS && slot + 2 < lines.length; slot++) {
 			const line = slot + 3;
-			const where = `créneau ${slotTime(slot)}`;
+			const where = `créneau ${FileContent.slotTime(slot)}`;
 			const row = lines[slot + 2].split(';');
 			const afterLastCell = row.pop();
 
@@ -122,16 +125,16 @@ class FileContent {
 		return new FileContent(type, name, detail, cells);
 	}
 
+	// Heure de début d'un créneau : 0 donne "00h00", 15 donne "07h30", 48 donne "24h00".
+	static slotTime(slot) {
+		return `${String(Math.floor(slot / 2)).padStart(2, '0')}h${slot % 2 ? '30' : '00'}`;
+	}
+
 	// Texte du fichier .pla, sans CRLF final comme les fichiers fournis.
 	toString() {
 		const slotLines = this.cells.map(row => row.map(cell => `${cell};`).join(''));
 		return [`### ${this.name} -- ${this.detail}`, DAYS_LINE, ...slotLines].join('\r\n');
 	}
-}
-
-// 0 donne "00h00", 15 donne "07h30".
-function slotTime(slot) {
-	return `${String(Math.floor(slot / 2)).padStart(2, '0')}h${slot % 2 ? '30' : '00'}`;
 }
 
 module.exports = FileContent;

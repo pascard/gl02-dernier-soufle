@@ -2,6 +2,7 @@ const fs = require('fs');
 const FileName = require('../FileFormat/FileName');
 const FileContent = require('../FileFormat/FileContent');
 const PlanningError = require('./PlanningError');
+const Intervention = require('./Intervention');
 
 // Un planning PlanInfo chargé en mémoire : ce que dit le nom du fichier (type, semaines)
 // et ce que dit son contenu (titre, 48 créneaux × 7 jours).
@@ -56,6 +57,28 @@ class Planning {
 	// day : 0 pour lundi à 6 pour dimanche. slot : 0 pour 00h00 à 47 pour 23h30.
 	cell(day, slot) {
 		return this.content.cells[slot][day];
+	}
+
+	// Seule fonction qui regroupe les cases en interventions (conseil 6.1 du sujet) :
+	// les cases identiques qui se suivent le même jour forment une intervention, les cases "vide" sont ignorées.
+	// Le résultat est trié par jour, de lundi à dimanche, puis par heure.
+	interventions() {
+		const interventions = [];
+		for (let day = 0; day < FileContent.DAYS.length; day++) {
+			let current = null;
+			for (let slot = 0; slot < FileContent.SLOTS; slot++) {
+				const text = this.cell(day, slot);
+				if (current && text === current.text) {
+					current.lastSlot = slot;
+				} else if (/^vide$/i.test(text)) {
+					current = null;
+				} else {
+					current = new Intervention(day, slot, slot, text);
+					interventions.push(current);
+				}
+			}
+		}
+		return interventions;
 	}
 }
 

@@ -1,7 +1,7 @@
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const cli = require('../router');
+const cli = require('../routerManager');
 
 const endpointFolder = path.join(__dirname, '..', 'Endpoint');
 

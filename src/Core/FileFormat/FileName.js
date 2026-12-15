@@ -1,10 +1,16 @@
 const path = require('path');
+const Abnf = require('../Abnf');
 
-// Nom d'un fichier de planning PlanInfo (cahier des charges, 5.8.1) :
-//   S<semaine>[_<semaine>]_<Dom|Int>_<nom>.pla
-// En ABNF les textes entre guillemets ne tiennent pas compte de la casse,
-// donc "s20_dom_alberti.PLA" est accepté et le type est remis en "Dom".
-const PATTERN = /^S(\d{1,2})(?:_(\d{1,2}))?_(Dom|Int)_([A-Za-z0-9-]+)\.pla$/i;
+// Nom d'un fichier de planning PlanInfo, grammaire recopiée du cahier des charges (5.8.1).
+// L'ABNF ne tient pas compte de la casse, donc "s20_dom_alberti.PLA" est accepté
+// et le type est remis en "Dom".
+const GRAMMAR = new Abnf(`
+nom-fichier = "S" semaine [ "_" semaine ] "_" type "_" nom ".pla"
+semaine     = 1*2DIGIT
+type        = "Dom" / "Int"
+nom         = 1*( ALPHA / DIGIT / "-" )
+`);
+
 const MODEL = 'S<semaine>[_<semaine>]_<Dom|Int>_<nom>.pla, par exemple S20_Dom_Alberti.pla ou S1_19_Int_Gross.pla';
 
 class FileName {
@@ -18,30 +24,33 @@ class FileName {
 	// Lit le nom d'un fichier, le dossier est ignoré.
 	// Lève une erreur en français qui rappelle le modèle attendu.
 	static parse(filePath) {
-		const match = path.basename(filePath).match(PATTERN);
-		if (!match) {
+		const fileName = path.basename(filePath);
+		if (!GRAMMAR.test('nom-fichier', fileName)) {
 			throw invalid(filePath, 'Le nom ne respecte pas le modèle.');
 		}
 
-		const firstWeek = Number(match[1]);
-		const lastWeek = match[2] ? Number(match[2]) : firstWeek;
+		// "S1_19_Int_Gross.pla" donne ["1", "19", "Int", "Gross"]. Aucun morceau ne contient "_".
+		const parts = fileName.slice(1, -'.pla'.length).split('_');
+		const name = parts.pop();
+		const type = parts.pop().toLowerCase() === 'dom' ? 'Dom' : 'Int';
+		const firstWeek = Number(parts[0]);
+		const lastWeek = Number(parts[1] ?? parts[0]);
+
 		const problem = weekProblem(firstWeek, lastWeek);
 		if (problem) {
 			throw invalid(filePath, problem);
 		}
-
-		const type = match[3].toLowerCase() === 'dom' ? 'Dom' : 'Int';
-		return new FileName(type, firstWeek, lastWeek, match[4]);
+		return new FileName(type, firstWeek, lastWeek, name);
 	}
 
 	// Nom du .pla créé par l'import iCalendar (SPEC_7) : "C. Gross" en semaine 45 donne S45_Int_Gross.pla.
 	// On garde le dernier mot du nom (le nom de famille), sans accent ni caractère interdit.
 	static forIntervenant(week, fullName) {
 		const lastName = fullName.trim().split(/\s+/).pop()
-			.normalize('NFD').replace(/[̀-ͯ]/g, '')
+			.normalize('NFD').replace(/\p{M}/gu, '')
 			.replace(/[^A-Za-z0-9-]/g, '');
 
-		const problem = weekProblem(week, week) || (lastName ? null : `Le nom "${fullName}" ne contient aucune lettre utilisable.`);
+		const problem = weekProblem(week, week) || (GRAMMAR.test('nom', lastName) ? null : `Le nom "${fullName}" ne contient aucune lettre utilisable.`);
 		if (problem) {
 			throw new Error(`Impossible de nommer le planning de l'intervenant. ${problem}`);
 		}

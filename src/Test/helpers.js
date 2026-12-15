@@ -32,37 +32,59 @@ function memoryPlanning(fileName, title, rows) {
 }
 
 // Écrit les fichiers dans un dossier temporaire, lance le test, puis supprime le dossier.
+// Un test async est attendu avant la suppression : il faut alors faire await withFiles(...).
 //   withFiles({ 'planningDom/S20_Dom_Alberti.pla': texte }, folder => { ... })
 function withFiles(files, test) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'dernier-soufle-'));
+	const cleanUp = () => fs.rmSync(folder, { recursive: true, force: true });
+	let result;
 	try {
 		for (const [name, text] of Object.entries(files)) {
 			const file = path.join(folder, name);
 			fs.mkdirSync(path.dirname(file), { recursive: true });
 			fs.writeFileSync(file, text, 'utf8');
 		}
-		test(folder);
-	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		result = test(folder);
+	} catch (error) {
+		cleanUp();
+		throw error;
 	}
+	if (result instanceof Promise) {
+		return result.finally(cleanUp);
+	}
+	cleanUp();
 }
 
 // Lance un endpoint comme Caporal le ferait, avec un faux logger.
 // Rend les messages sans couleurs, [niveau, texte], et le code de sortie demandé par l'endpoint,
-// puis remet le code de sortie du gestionnaire de tests.
+// puis remet le code de sortie du gestionnaire de tests. Pour un endpoint async, rend une promesse.
 //   runEndpoint(check, { files: ['S20_Dom_Alberti.pla'] })
 function runEndpoint(endpoint, args, options = {}) {
 	const messages = [];
 	const log = level => text => messages.push([level, stripVTControlCharacters(text)]);
 	const logger = { info: log('info'), warn: log('warn'), error: log('error') };
 	const before = process.exitCode;
-	process.exitCode = undefined;
-	try {
-		endpoint({ args, options, logger });
-		return { messages, exitCode: process.exitCode };
-	} finally {
+	const finish = () => {
+		const exitCode = process.exitCode;
 		process.exitCode = before;
+		return { messages, exitCode };
+	};
+
+	process.exitCode = undefined;
+	let result;
+	try {
+		result = endpoint({ args, options, logger });
+	} catch (error) {
+		finish();
+		throw error;
 	}
+	if (result instanceof Promise) {
+		return result.then(finish, error => {
+			finish();
+			throw error;
+		});
+	}
+	return finish();
 }
 
 module.exports = { EMPTY_ROW, plaText, row, memoryPlanning, withFiles, runEndpoint };
